@@ -1,0 +1,2 @@
+BITS 32
+MOV 5, EAX

@@ -1,0 +1,1 @@
+MOV EAX, [EBX + 4]

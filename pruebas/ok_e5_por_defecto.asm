@@ -1,0 +1,4 @@
+BITS 32
+  JE FIN
+  JMP FIN
+FIN:

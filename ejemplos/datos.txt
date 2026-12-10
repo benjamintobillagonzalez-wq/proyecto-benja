@@ -1,0 +1,54 @@
+==================================================================
+ ENSAMBLADOR IA-32 (32 bits, sintaxis NASM)
+ Archivo fuente: ejemplos/datos.asm
+ Base .text: 0x00403000     Base .data: 0x00401000
+==================================================================
+
+1. TABLA DE SÍMBOLOS
+------------------------------------------------------------------
+Etiqueta            Dirección     Sección   Estado        Usada
+------------------------------------------------------------------
+saludo              0x00401000    .data     Definida      Sí
+numeros             0x0040100C    .data     Definida      Sí
+palabra             0x00401011    .data     Definida      No
+doble               0x00401015    .data     Definida      No
+texto               0x0040101D    .data     Definida      No
+buffer              0x00401021    .data     Definida      Sí
+tabla               0x00401025    .data     Definida      No
+_start              0x00403000    .text     Definida      Sí
+
+2. SECCIÓN DE DATOS (.data)   base 0x00401000
+------------------------------------------------------------------
+Dirección     Contenido                 Hexadecimal
+------------------------------------------------------------------
+0x00401000    "Hola mundo", 10, 0       48 6F 6C 61 20 6D 75 6E 64 6F 0A 00
+0x0040100C    1, 2, 3, -1, 0xFF         01 02 03 FF FF
+0x00401011    0x1234, -2                34 12 FE FF
+0x00401015    100000, 0xDEADBEEF        A0 86 01 00 EF BE AD DE
+0x0040101D    "abc"                     61 62 63 00
+0x00401021    resb 4                    00 00 00 00
+0x00401025    resd 2                    00 00 00 00 00 00 00 00
+
+3. SECCIÓN DE CÓDIGO (.text)   base 0x00403000
+------------------------------------------------------------------
+Dirección     Código máquina        Instrucción
+------------------------------------------------------------------
+0x00403000    BE 00 10 40 00        mov esi, saludo
+0x00403005    BF 21 10 40 00        mov edi, buffer
+0x0040300A    B9 0C 00 00 00        mov ecx, 12
+0x0040300F    68 0C 10 40 00        push numeros
+0x00403014    CD 80                 int 0x80
+
+4. CÓDIGO MÁQUINA (hexadecimal continuo)
+------------------------------------------------------------------
+.text:
+  0x00403000: BE 00 10 40 00 BF 21 10 40 00 B9 0C 00 00 00 68
+  0x00403010: 0C 10 40 00 CD 80
+  Total: 22 bytes
+
+.data:
+  0x00401000: 48 6F 6C 61 20 6D 75 6E 64 6F 0A 00 01 02 03 FF
+  0x00401010: FF 34 12 FE FF A0 86 01 00 EF BE AD DE 61 62 63
+  0x00401020: 00 00 00 00 00 00 00 00 00 00 00 00 00
+  Total: 45 bytes
+

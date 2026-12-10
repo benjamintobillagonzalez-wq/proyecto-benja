@@ -1,0 +1,2 @@
+BITS 32
+MOV EAX, 1, 2

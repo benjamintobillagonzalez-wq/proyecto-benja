@@ -1,0 +1,2 @@
+MOV EAX, 0x1F
+MOV EAX, 80h

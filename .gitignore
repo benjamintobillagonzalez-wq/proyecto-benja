@@ -1,0 +1,5 @@
+﻿build/
+ensamblador
+ensamblador.exe
+*.o
+pruebas/.tmp_*/

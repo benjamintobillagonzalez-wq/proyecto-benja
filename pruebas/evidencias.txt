@@ -1,0 +1,391 @@
+EVIDENCIAS DEL ENSAMBLADOR IA-32 - 2026-12-08 19:24
+
+################ 1. Compilación ################
+mkdir -p build
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/analizador.c -o build/analizador.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/codificador.c -o build/codificador.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/datos.c -o build/datos.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/ensamblador.c -o build/ensamblador.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/errores.c -o build/errores.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/estructuras.c -o build/estructuras.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/lectura.c -o build/lectura.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/lexico.c -o build/lexico.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/main.c -o build/main.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/parser.c -o build/parser.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/referencias.c -o build/referencias.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/salida.c -o build/salida.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/simbolos.c -o build/simbolos.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/tabla_instr.c -o build/tabla_instr.o
+gcc -Iinclude -Wall -Wextra -std=c99 -pedantic -O2 -c src/tokens.c -o build/tokens.o
+gcc -Wall -Wextra -std=c99 -pedantic -O2 -o ensamblador build/analizador.o build/codificador.o build/datos.o build/ensamblador.o build/errores.o build/estructuras.o build/lectura.o build/lexico.o build/main.o build/parser.o build/referencias.o build/salida.o build/simbolos.o build/tabla_instr.o build/tokens.o
+
+################ 2. Batería de pruebas ################
+== Etapa 3: analisis lexico ==
+  [OK]    lex_01_sencilla
+  [OK]    lex_02_fuera_tablas
+  [OK]    lex_03_dos_operandos
+  [OK]    lex_04_corchetes
+  [OK]    lex_05_corchete_registro
+  [OK]    lex_06_decimal
+  [OK]    lex_07_hexadecimal
+  [OK]    lex_08_etiqueta
+  [OK]    lex_09_etiqueta_instruccion
+  [OK]    lex_10_directivas
+  [OK]    lex_11_directiva_corchetes
+  [OK]    lex_12_comentario_final
+  [OK]    lex_13_solo_comentario
+  [OK]    lex_14_linea_vacia
+  [OK]    lex_15_mayusculas
+  [OK]    lex_16_caracter_desconocido
+  [OK]    lex_17_numero_invalido
+  [OK]    lex_18_cadena
+  [OK]    lex_20_vacio
+  [OK]    lex_19_archivo_inexistente
+== Casos validos (codigo maquina) ==
+  [OK]    ok_datos_despues
+  [OK]    ok_e4_basico
+  [OK]    ok_e4_variantes
+  [OK]    ok_e5_atras
+  [OK]    ok_e5_ejemplo
+  [OK]    ok_e5_mezcla
+  [OK]    ok_e5_por_defecto
+  [OK]    ok_e5_short_limite
+  [OK]    ok_e5_si_mismo
+  [OK]    ok_e5_varios
+  [OK]    ok_hola
+  [OK]    ok_memoria
+== Casos de error ==
+  [OK]    err_bits16
+  [OK]    err_dato_en_text
+  [OK]    err_db_rango
+  [OK]    err_e4_caracter
+  [OK]    err_e4_coma_inicio
+  [OK]    err_e4_corchete
+  [OK]    err_e4_demasiados
+  [OK]    err_e4_esp_sib
+  [OK]    err_e4_falta_coma
+  [OK]    err_e4_falta_operando
+  [OK]    err_e4_imm8_rango
+  [OK]    err_e4_inmediato_destino
+  [OK]    err_e4_mov_solo
+  [OK]    err_e4_no_soportada
+  [OK]    err_e4_tamanos_mezclados
+  [OK]    err_e5_destino_registro
+  [OK]    err_e5_duplicada
+  [OK]    err_e5_indefinida
+  [OK]    err_e5_short_adelante
+  [OK]    err_e5_short_atras
+  [OK]    err_e5_short_sin_etiqueta
+  [OK]    err_e5_varios
+  [OK]    err_instr_en_data
+  [OK]    err_seccion_desconocida
+== Resultado: 56 pasan, 0 fallan ==
+
+################ 3. Comparación contra NASM (nasm -f bin -O0) ################
+  [IGUAL]    ok_e4_basico
+  [IGUAL]    ok_e4_variantes
+  [IGUAL]    ok_e5_atras
+  [IGUAL]    ok_e5_ejemplo
+  [IGUAL]    ok_e5_mezcla
+  [IGUAL]    ok_e5_short_limite
+  [IGUAL]    ok_e5_si_mismo
+  [IGUAL]    ok_e5_varios
+  [IGUAL]    ok_memoria
+== 9 iguales, 0 distintos ==
+
+################ 4. Etapa 3: tokens de MOV EAX, [EBX + 4] (opción -t) ################
+ lín | col | tipo             | lexema
+   1 |   1 | MNEMONICO        | MOV
+   1 |   5 | REGISTRO         | EAX
+   1 |   8 | COMA             | ,
+   1 |  10 | CORCHETE_ABRE    | [
+   1 |  11 | REGISTRO         | EBX
+   1 |  15 | OPERADOR         | +
+   1 |  17 | NUMERO           | 4
+   1 |  18 | CORCHETE_CIERRA  | ]
+   1 |  19 | FIN_LINEA        | 
+
+################ 5. Etapa 4: parser y código del archivo de prueba (opciones -p y -x) ################
+BITS 32
+
+MOV EAX, 10
+MOV EBX, 20
+ADD EAX, EBX
+SUB EAX, EBX
+---
+Línea 1: DIRECTIVA  mnemonico=BITS
+Línea 2: VACIA
+Línea 3: INSTRUCCION  mnemonico=MOV  operandos=2  [REG32(reg=0, 32 bits), IMM(valor=10, 0xA)]
+Línea 4: INSTRUCCION  mnemonico=MOV  operandos=2  [REG32(reg=3, 32 bits), IMM(valor=20, 0x14)]
+Línea 5: INSTRUCCION  mnemonico=ADD  operandos=2  [REG32(reg=0, 32 bits), REG32(reg=3, 32 bits)]
+Línea 6: INSTRUCCION  mnemonico=SUB  operandos=2  [REG32(reg=0, 32 bits), REG32(reg=3, 32 bits)]
+B8 0A 00 00 00
+BB 14 00 00 00
+01 D8
+29 D8
+
+################ 6. Etapa 4: errores sintácticos ################
+MOV EAX, @ -> Error (línea 2): error de sintaxis: carácter o número no reconocido '@'
+MOV , EAX -> Error (línea 2): error de sintaxis: operando inválido ','
+MOV EAX, [EBX + 4 -> Error (línea 2): error de sintaxis: se esperaba ']'
+MOV EAX, 1, 2 -> Error (línea 2): error de sintaxis: demasiados operandos
+MOV EAX, [ESP] -> Error (línea 2): combinación de operandos no soportada: MOV EAX, [ESP] (direccionamiento con [esp] requiere SIB)
+MOV EAX EBX -> Error (línea 2): error de sintaxis: falta coma entre operandos antes de 'EBX'
+MOV EAX, -> Error (línea 2): error de sintaxis: falta el segundo operando
+MOV AL, 300 -> Error (línea 2): valor fuera de rango para su campo: MOV AL, 300
+MOV 5, EAX -> Error (línea 2): combinación de operandos no soportada: MOV 5, EAX
+MOV -> Error (línea 2): combinación de operandos no soportada: MOV
+RET -> Error (línea 2): instrucción no soportada: RET
+MOV AL, EBX -> Error (línea 2): combinación de operandos no soportada: MOV AL, EBX
+
+################ 7. Etapa 5: ejemplo del enunciado con backpatching (opción -r) ################
+BITS 32
+
+INICIO:
+   MOV EAX, 0
+   JMP FIN
+
+   MOV EAX, 10
+   ADD EAX, 5
+
+FIN:
+   MOV EBX, EAX
+---
+Advertencia (línea 3): la etiqueta 'INICIO' está definida pero nunca se usa
+
+Tabla de referencias pendientes (antes del backpatching)
+--------------------------------------------------------------------------------------------------------
+Etiqueta         Instrucción  Pos.  Índice  Dir. sig.    Tam.   Tipo       Línea  Estado     Bytes
+--------------------------------------------------------------------------------------------------------
+FIN              0x00403005   1     6       0x0040300A   4      REF_REL32  5      Pendiente  E9 00 00 00 00
+
+Tabla de referencias pendientes (después del backpatching)
+--------------------------------------------------------------------------------------------------------
+Etiqueta         Instrucción  Pos.  Índice  Dir. sig.    Tam.   Tipo       Línea  Estado     Bytes
+--------------------------------------------------------------------------------------------------------
+FIN              0x00403005   1     6       0x0040300A   4      REF_REL32  5      Resuelta   E9 0A 00 00 00
+Ensamblado sin errores (1 advertencia(s)).
+  Código (.text): 22 bytes en 5 instrucciones
+  Datos  (.data): 0 bytes en 0 definiciones
+  Salida: ejemplos/etapa5.txt
+
+==================================================================
+ ENSAMBLADOR IA-32 (32 bits, sintaxis NASM)
+ Archivo fuente: ejemplos/etapa5.asm
+ Base .text: 0x00403000     Base .data: 0x00401000
+==================================================================
+
+1. TABLA DE SÍMBOLOS
+------------------------------------------------------------------
+Etiqueta            Dirección     Sección   Estado        Usada
+------------------------------------------------------------------
+INICIO              0x00403000    .text     Definida      No
+FIN                 0x00403014    .text     Definida      Sí
+
+2. SECCIÓN DE DATOS (.data)   base 0x00401000
+------------------------------------------------------------------
+Dirección     Contenido                 Hexadecimal
+------------------------------------------------------------------
+(sin datos)
+
+3. SECCIÓN DE CÓDIGO (.text)   base 0x00403000
+------------------------------------------------------------------
+Dirección     Código máquina        Instrucción
+------------------------------------------------------------------
+0x00403000    B8 00 00 00 00        MOV EAX, 0
+0x00403005    E9 0A 00 00 00        JMP FIN
+0x0040300A    B8 0A 00 00 00        MOV EAX, 10
+0x0040300F    05 05 00 00 00        ADD EAX, 5
+0x00403014    89 C3                 MOV EBX, EAX
+
+4. CÓDIGO MÁQUINA (hexadecimal continuo)
+------------------------------------------------------------------
+.text:
+  0x00403000: B8 00 00 00 00 E9 0A 00 00 00 B8 0A 00 00 00 05
+  0x00403010: 05 00 00 00 89 C3
+  Total: 22 bytes
+
+.data:
+  (vacío)
+  Total: 0 bytes
+
+
+################ 8. Etapa 5: casos de error ################
+--- pruebas/err_e5_destino_registro.asm
+Error (línea 2): combinación de operandos no soportada: JMP EAX
+Ensamblado con 1 error(es); no se generó el archivo de salida.
+--- pruebas/err_e5_duplicada.asm
+Error (línea 4): etiqueta duplicada: 'FIN' ya está definida en la línea 2
+Ensamblado con 1 error(es); no se generó el archivo de salida.
+--- pruebas/err_e5_indefinida.asm
+Error (línea 2): etiqueta no definida: 'NOEXISTE'
+Ensamblado con 1 error(es); no se generó el archivo de salida.
+--- pruebas/err_e5_short_adelante.asm
+Error (línea 2): salto corto fuera de rango (-128..127): salto a 'LEJOS' de 130 bytes
+Ensamblado con 1 error(es); no se generó el archivo de salida.
+--- pruebas/err_e5_short_atras.asm
+Error (línea 29): salto corto fuera de rango (-128..127): salto a 'ATRAS' de -132 bytes
+Ensamblado con 1 error(es); no se generó el archivo de salida.
+--- pruebas/err_e5_short_sin_etiqueta.asm
+Error (línea 2): error de sintaxis: se esperaba una etiqueta después de 'SHORT'
+Ensamblado con 1 error(es); no se generó el archivo de salida.
+--- pruebas/err_e5_varios.asm
+Error (línea 4): etiqueta duplicada: 'FIN' ya está definida en la línea 3
+Error (línea 2): etiqueta no definida: 'NOEXISTE'
+Error (línea 5): salto corto fuera de rango (-128..127): salto a 'LEJOS' de 130 bytes
+Advertencia (línea 3): la etiqueta 'FIN' está definida pero nunca se usa
+Ensamblado con 3 error(es); no se generó el archivo de salida.
+
+################ 9. Programa completo: hola.asm ################
+section .data
+    msg db "Hola", 0
+
+section .text
+    global _start
+
+_start:
+    mov esi, msg
+_recorrer:
+    mov al, [esi]
+    cmp al, 0
+    je SHORT _fin_cadena      ; SHORT: salto de 8 bits, como en el ejemplo
+    inc esi
+    jmp SHORT _recorrer
+_fin_cadena:
+    mov eax, 1
+    xor ebx, ebx
+    int 0x80
+---
+
+Tabla de referencias pendientes (antes del backpatching)
+--------------------------------------------------------------------------------------------------------
+Etiqueta         Instrucción  Pos.  Índice  Dir. sig.    Tam.   Tipo       Línea  Estado     Bytes
+--------------------------------------------------------------------------------------------------------
+_fin_cadena      0x0040300A   1     11      0x0040300C   1      REF_REL8   12     Pendiente  74 00
+
+Tabla de referencias pendientes (después del backpatching)
+--------------------------------------------------------------------------------------------------------
+Etiqueta         Instrucción  Pos.  Índice  Dir. sig.    Tam.   Tipo       Línea  Estado     Bytes
+--------------------------------------------------------------------------------------------------------
+_fin_cadena      0x0040300A   1     11      0x0040300C   1      REF_REL8   12     Resuelta   74 03
+Ensamblado sin errores (0 advertencia(s)).
+  Código (.text): 24 bytes en 9 instrucciones
+  Datos  (.data): 5 bytes en 1 definiciones
+  Salida: ejemplos/hola.txt
+
+==================================================================
+ ENSAMBLADOR IA-32 (32 bits, sintaxis NASM)
+ Archivo fuente: ejemplos/hola.asm
+ Base .text: 0x00403000     Base .data: 0x00401000
+==================================================================
+
+1. TABLA DE SÍMBOLOS
+------------------------------------------------------------------
+Etiqueta            Dirección     Sección   Estado        Usada
+------------------------------------------------------------------
+msg                 0x00401000    .data     Definida      Sí
+_start              0x00403000    .text     Definida      Sí
+_recorrer           0x00403005    .text     Definida      Sí
+_fin_cadena         0x0040300F    .text     Definida      Sí
+
+2. SECCIÓN DE DATOS (.data)   base 0x00401000
+------------------------------------------------------------------
+Dirección     Contenido                 Hexadecimal
+------------------------------------------------------------------
+0x00401000    "Hola", 0                 48 6F 6C 61 00
+
+3. SECCIÓN DE CÓDIGO (.text)   base 0x00403000
+------------------------------------------------------------------
+Dirección     Código máquina        Instrucción
+------------------------------------------------------------------
+0x00403000    BE 00 10 40 00        mov esi, msg
+0x00403005    8A 06                 mov al, [esi]
+0x00403007    80 F8 00              cmp al, 0
+0x0040300A    74 03                 je SHORT _fin_cadena
+0x0040300C    46                    inc esi
+0x0040300D    EB F6                 jmp SHORT _recorrer
+0x0040300F    B8 01 00 00 00        mov eax, 1
+0x00403014    33 DB                 xor ebx, ebx
+0x00403016    CD 80                 int 0x80
+
+4. CÓDIGO MÁQUINA (hexadecimal continuo)
+------------------------------------------------------------------
+.text:
+  0x00403000: BE 00 10 40 00 8A 06 80 F8 00 74 03 46 EB F6 B8
+  0x00403010: 01 00 00 00 33 DB CD 80
+  Total: 24 bytes
+
+.data:
+  0x00401000: 48 6F 6C 61 00
+  Total: 5 bytes
+
+
+################ 10. Datos: datos.asm ################
+Advertencia (línea 4): la etiqueta 'palabra' está definida pero nunca se usa
+Advertencia (línea 5): la etiqueta 'doble' está definida pero nunca se usa
+Advertencia (línea 6): la etiqueta 'texto' está definida pero nunca se usa
+Advertencia (línea 8): la etiqueta 'tabla' está definida pero nunca se usa
+Ensamblado sin errores (4 advertencia(s)).
+  Código (.text): 22 bytes en 5 instrucciones
+  Datos  (.data): 45 bytes en 7 definiciones
+  Salida: ejemplos/datos.txt
+
+==================================================================
+ ENSAMBLADOR IA-32 (32 bits, sintaxis NASM)
+ Archivo fuente: ejemplos/datos.asm
+ Base .text: 0x00403000     Base .data: 0x00401000
+==================================================================
+
+1. TABLA DE SÍMBOLOS
+------------------------------------------------------------------
+Etiqueta            Dirección     Sección   Estado        Usada
+------------------------------------------------------------------
+saludo              0x00401000    .data     Definida      Sí
+numeros             0x0040100C    .data     Definida      Sí
+palabra             0x00401011    .data     Definida      No
+doble               0x00401015    .data     Definida      No
+texto               0x0040101D    .data     Definida      No
+buffer              0x00401021    .data     Definida      Sí
+tabla               0x00401025    .data     Definida      No
+_start              0x00403000    .text     Definida      Sí
+
+2. SECCIÓN DE DATOS (.data)   base 0x00401000
+------------------------------------------------------------------
+Dirección     Contenido                 Hexadecimal
+------------------------------------------------------------------
+0x00401000    "Hola mundo", 10, 0       48 6F 6C 61 20 6D 75 6E 64 6F 0A 00
+0x0040100C    1, 2, 3, -1, 0xFF         01 02 03 FF FF
+0x00401011    0x1234, -2                34 12 FE FF
+0x00401015    100000, 0xDEADBEEF        A0 86 01 00 EF BE AD DE
+0x0040101D    "abc"                     61 62 63 00
+0x00401021    resb 4                    00 00 00 00
+0x00401025    resd 2                    00 00 00 00 00 00 00 00
+
+3. SECCIÓN DE CÓDIGO (.text)   base 0x00403000
+------------------------------------------------------------------
+Dirección     Código máquina        Instrucción
+------------------------------------------------------------------
+0x00403000    BE 00 10 40 00        mov esi, saludo
+0x00403005    BF 21 10 40 00        mov edi, buffer
+0x0040300A    B9 0C 00 00 00        mov ecx, 12
+0x0040300F    68 0C 10 40 00        push numeros
+0x00403014    CD 80                 int 0x80
+
+4. CÓDIGO MÁQUINA (hexadecimal continuo)
+------------------------------------------------------------------
+.text:
+  0x00403000: BE 00 10 40 00 BF 21 10 40 00 B9 0C 00 00 00 68
+  0x00403010: 0C 10 40 00 CD 80
+  Total: 22 bytes
+
+.data:
+  0x00401000: 48 6F 6C 61 20 6D 75 6E 64 6F 0A 00 01 02 03 FF
+  0x00401010: FF 34 12 FE FF A0 86 01 00 EF BE AD DE 61 62 63
+  0x00401020: 00 00 00 00 00 00 00 00 00 00 00 00 00
+  Total: 45 bytes
+
+
+################ 11. Memoria (valgrind) ################
+ejemplos/hola.asm: All heap blocks were freed -- no leaks are possible
+ejemplos/etapa5.asm: All heap blocks were freed -- no leaks are possible
+pruebas/err_e5_varios.asm: All heap blocks were freed -- no leaks are possible

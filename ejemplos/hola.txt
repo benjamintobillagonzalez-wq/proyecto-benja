@@ -1,0 +1,46 @@
+==================================================================
+ ENSAMBLADOR IA-32 (32 bits, sintaxis NASM)
+ Archivo fuente: ejemplos\hola.asm
+ Base .text: 0x00403000     Base .data: 0x00401000
+==================================================================
+
+1. TABLA DE SÍMBOLOS
+------------------------------------------------------------------
+Etiqueta            Dirección     Sección   Estado        Usada
+------------------------------------------------------------------
+msg                 0x00401000    .data     Definida      Sí
+_start              0x00403000    .text     Definida      Sí
+_recorrer           0x00403005    .text     Definida      Sí
+_fin_cadena         0x0040300F    .text     Definida      Sí
+
+2. SECCIÓN DE DATOS (.data)   base 0x00401000
+------------------------------------------------------------------
+Dirección     Contenido                 Hexadecimal
+------------------------------------------------------------------
+0x00401000    "Hola", 0                 48 6F 6C 61 00
+
+3. SECCIÓN DE CÓDIGO (.text)   base 0x00403000
+------------------------------------------------------------------
+Dirección     Código máquina        Instrucción
+------------------------------------------------------------------
+0x00403000    BE 00 10 40 00        mov esi, msg
+0x00403005    8A 06                 mov al, [esi]
+0x00403007    80 F8 00              cmp al, 0
+0x0040300A    74 03                 je SHORT _fin_cadena
+0x0040300C    46                    inc esi
+0x0040300D    EB F6                 jmp SHORT _recorrer
+0x0040300F    B8 01 00 00 00        mov eax, 1
+0x00403014    33 DB                 xor ebx, ebx
+0x00403016    CD 80                 int 0x80
+
+4. CÓDIGO MÁQUINA (hexadecimal continuo)
+------------------------------------------------------------------
+.text:
+  0x00403000: BE 00 10 40 00 8A 06 80 F8 00 74 03 46 EB F6 B8
+  0x00403010: 01 00 00 00 33 DB CD 80
+  Total: 24 bytes
+
+.data:
+  0x00401000: 48 6F 6C 61 00
+  Total: 5 bytes
+
